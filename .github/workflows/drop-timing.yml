@@ -1,0 +1,26 @@
+name: File Shelf cancellation timing
+on:
+  push:
+    branches: [qa/beta26-ui]
+    paths: ['Tests/SkippyAppTests/DropTimingReviewTests.swift', '.github/workflows/drop-timing.yml']
+permissions:
+  contents: read
+jobs:
+  measure:
+    if: github.event.repository.visibility == 'public'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15-intel, macos-26-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Observe cancellation, then run the original 450 ms regression unchanged
+        run: |
+          set -eo pipefail
+          Scripts/test.sh --filter DropTimingReviewTests 2>&1 | tee "$RUNNER_TEMP/timing.log"
+          grep 'CANCEL_MS' "$RUNNER_TEMP/timing.log" >> "$GITHUB_STEP_SUMMARY"
+          Scripts/test.sh --filter CourierRefinementTests.testScoutRevealsFileShelfOnlyAfterAnItemHoversAndLetsTheItemReachTheShelf
