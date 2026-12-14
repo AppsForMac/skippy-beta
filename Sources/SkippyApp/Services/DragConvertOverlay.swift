@@ -414,11 +414,11 @@ struct DragConvertGeometry {
     highlighted = nil
     state = .choosing
     configured = CACurrentMediaTime()
-    thumbnail = urls.first.map { NSWorkspace.shared.icon(forFile: $0.path) }
+    thumbnail = urls.first.map { FileIcons.placeholder($0) }
     summary = Self.summary(for: urls)
     if let first = urls.first {
       let request = QLThumbnailGenerator.Request(fileAt: first, size: CGSize(width: 88, height: 88),
-        scale: NSScreen.main?.backingScaleFactor ?? 2, representationTypes: .thumbnail)
+        scale: NSScreen.main?.backingScaleFactor ?? 2, representationTypes: [.thumbnail, .icon])
       QLThumbnailGenerator.shared.generateBestRepresentation(for: request) { [weak self] rep, _ in
         guard let image = rep?.nsImage else { return }
         DispatchQueue.main.async {

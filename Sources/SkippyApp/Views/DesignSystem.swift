@@ -102,7 +102,7 @@ struct TinyLeaf: Shape {
 struct BrandMark: View {
   var body: some View {
     HStack(spacing: 9) {
-      Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 32, height: 32).accessibilityHidden(true)
+      Image(nsImage: NativeArtwork.appIcon).resizable().frame(width: 32, height: 32).accessibilityHidden(true)
       Text("Skippy").font(.custom(Ink.serif, size: 27)).tracking(-1).foregroundStyle(Ink.green)
     }
   }

@@ -1049,8 +1049,13 @@ enum ShelfPhase: Equatable { case open, receiving, preparing, packing, ready }
         phase = .ready
         progress = 1
         // The packed file wears Skippy's icon on the Desktop and in Finder.
-        if let icon = NSApplication.shared.applicationIconImage {
-          NSWorkspace.shared.setIcon(icon, forFile: result.archive.path, options: [])
+        if let iconURL = Bundle.main.url(forResource: "AppIcon", withExtension: "icns") {
+          let archivePath = result.archive.path
+          DispatchQueue.global(qos: .utility).async {
+            if let icon = NSImage(contentsOf: iconURL) {
+              NSWorkspace.shared.setIcon(icon, forFile: archivePath, options: [])
+            }
+          }
         }
         notice =
           options.saveToDesktop

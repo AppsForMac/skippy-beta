@@ -308,17 +308,13 @@ final class CourierRefinementTests: XCTestCase {
     XCTAssertFalse(shelf.expanded)
   }
 
-  @MainActor func testMissingFileIconsStillUseRegisteredDocumentTypesRatherThanGenericArtwork() throws {
-    for extensionName in ["xlsx", "csv", "pdf", "numbers", "png", "mov"] {
-      let type = try XCTUnwrap(UTType(filenameExtension: extensionName))
-      let url = URL(fileURLWithPath: "/missing-review/Example." + extensionName)
-      let icon = FileTypeIcon.image(for: url)
-      let expected: NSImage
-      if !type.conforms(to: .image), !type.conforms(to: .movie), !type.conforms(to: .audio),
-        let application = NSWorkspace.shared.urlForApplication(toOpen: url) {
-        expected = NSWorkspace.shared.icon(forFile: application.path)
-      } else { expected = NSWorkspace.shared.icon(for: type) }
-      XCTAssertEqual(icon.tiffRepresentation, expected.tiffRepresentation)
+  @MainActor func testMissingFilesHaveImmediateTypeSpecificIconsWithoutWaitingForFinder() {
+    let icons = FileIcons()
+    for (ext, symbol) in ["xlsx": "tablecells", "csv": "tablecells", "numbers": "tablecells",
+                          "pdf": "doc.richtext", "png": "photo", "mov": "film"] {
+      let url = URL(fileURLWithPath: "/missing-review/Example." + ext)
+      XCTAssertEqual(FileIcons.symbol(for: url), symbol)
+      XCTAssertTrue(icons.image(for: url).isValid)
     }
   }
 

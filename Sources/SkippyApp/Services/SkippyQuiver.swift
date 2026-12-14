@@ -236,6 +236,9 @@ enum SkippySize: String, CaseIterable {
         self.shelf.movePinAnchor(pin, to: window.frame)
       }.store(in: &subscriptions)
     SkinStore.shared.$skin.dropFirst().receive(on: RunLoop.main).sink { [weak self] _ in self?.layout() }.store(in: &subscriptions)
+    FileIcons.shared.changes.filter { $0.pathExtension == "app" }
+      .debounce(for: .milliseconds(80), scheduler: RunLoop.main)
+      .sink { [weak self] _ in self?.layout() }.store(in: &subscriptions)
     tools.$pinnedApps.receive(on: RunLoop.main).sink { [weak self] _ in self?.layout() }.store(in: &subscriptions)
     tools.$macros.dropFirst().receive(on: RunLoop.main).sink { [weak self] _ in self?.layout() }.store(in: &subscriptions)
     NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)

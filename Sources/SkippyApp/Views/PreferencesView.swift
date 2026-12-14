@@ -649,7 +649,7 @@ struct PreferencesView: View {
   private var about: some View {
     VStack(alignment: .leading, spacing: 17) {
       HStack(spacing: 18) {
-        Image(nsImage: NSApp.applicationIconImage)
+        Image(nsImage: NativeArtwork.appIcon)
           .resizable().scaledToFit().frame(width: 76, height: 76).accessibilityHidden(true)
         VStack(alignment: .leading, spacing: 5) {
           Text("Skippy").font(.system(size: 27, weight: .semibold))

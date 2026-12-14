@@ -302,7 +302,7 @@ struct DragOutSurface: NSViewRepresentable {
       let item = NSDraggingItem(pasteboardWriter: NativeFileDragWriter(url))
       let origin = convert(event.locationInWindow, from: nil)
       item.setDraggingFrame(Self.centeredDragFrame(at: origin, size: CGSize(width: 80, height: 80)),
-        contents: NSWorkspace.shared.icon(forFile: url.path))
+        contents: FileIcons.shared.image(for: url))
       outgoingDragChanged(true)
       let session = beginDraggingSession(with: [item], event: event, source: self)
       session.animatesToStartingPositionsOnCancelOrFail = true
@@ -397,7 +397,7 @@ struct DragOutSurface: NSViewRepresentable {
         }
         let image =
           url.pathExtension.lowercased() == "zip"
-          ? NativeArtwork.icon(size: 92) : NSWorkspace.shared.icon(forFile: url.path)
+          ? NativeArtwork.icon(size: 92) : FileIcons.shared.image(for: url)
         let edge: CGFloat = valid.count == 1 ? 92 : 48
         item.setDraggingFrame(Self.centeredDragFrame(at: origin, size: CGSize(width: edge, height: edge),
           offset: CGPoint(x: CGFloat(idx % 4) * 7, y: 0)), contents: image)
@@ -470,6 +470,11 @@ struct DragOutSurface: NSViewRepresentable {
 }
 
 enum NativeArtwork {
+  @MainActor static let appIcon: NSImage = {
+    if let path = Bundle.main.url(forResource: "AppIcon", withExtension: "icns"),
+       let icon = NSImage(contentsOf: path) { return icon }
+    return SkippyMascot.portrait
+  }()
   @MainActor static func icon(size: CGFloat) -> NSImage {
     SkippyIcon.tile(.fileShelf, size: size)
   }
@@ -568,18 +573,9 @@ struct CourierScrollRegion: NSViewRepresentable {
 struct FileTypeIcon: View {
   var url: URL
   var size: CGFloat = 32
+  @ObservedObject private var icons = FileIcons.shared
   var body: some View {
-    Image(nsImage: Self.image(for: url)).resizable().scaledToFit().frame(width: size, height: size)
-  }
-  static func image(for url: URL) -> NSImage {
-    let type = UTType(filenameExtension: url.pathExtension)
-    if let type, !type.conforms(to: .image), !type.conforms(to: .movie), !type.conforms(to: .audio),
-      !type.conforms(to: .directory), let application = NSWorkspace.shared.urlForApplication(toOpen: url) {
-      return NSWorkspace.shared.icon(forFile: application.path)
-    }
-    if FileManager.default.fileExists(atPath: url.path) { return NSWorkspace.shared.icon(forFile: url.path) }
-    if let type { return NSWorkspace.shared.icon(for: type) }
-    return NSWorkspace.shared.icon(for: .data)
+    Image(nsImage: icons.image(for: url)).resizable().scaledToFit().frame(width: size, height: size)
   }
 }
 
@@ -661,7 +657,7 @@ struct FileThumbnail: View {
       }.value
       guard !Task.isCancelled else { return }
       image =
-        result.map { NSImage(cgImage: $0, size: .zero) } ?? NSWorkspace.shared.icon(forFile: u.path)
+        result.map { NSImage(cgImage: $0, size: .zero) } ?? FileIcons.shared.image(for: u)
     }
   }
 }

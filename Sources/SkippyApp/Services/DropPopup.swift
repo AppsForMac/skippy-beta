@@ -2501,7 +2501,7 @@ struct DropPopupView: View {
         .accessibilityHidden(!shelf.controlsVisible)
         .animation(Motion.hoverLift, value: shelf.controlsVisible)
         .shadow(color: activeSkin == .night ? .black : .white, radius: 1)
-      Image(nsImage: NSApp.applicationIconImage)
+      Image(nsImage: NativeArtwork.appIcon)
         .resizable().scaledToFit()
         .frame(width: shelf.iconSize, height: shelf.iconSize).allowsHitTesting(false)
         .overlay {

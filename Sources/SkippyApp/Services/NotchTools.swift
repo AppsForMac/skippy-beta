@@ -1,3 +1,4 @@
+import Combine
 import AppKit
 import AVFoundation
 import CoreImage.CIFilterBuiltins
@@ -172,6 +173,7 @@ enum ToolTextSummary: Equatable {
   private var importedLyrics: [String: String] = [:]
   private var awakeActivity: NSObjectProtocol?
   private let eventStore = EKEventStore()
+  private var iconRefresh: AnyCancellable?
 
   init(defaults: UserDefaults = .standard) {
     self.defaults = defaults
@@ -196,6 +198,8 @@ enum ToolTextSummary: Equatable {
     quickLaunchApps = defaults.data(forKey: "skippy.quickLaunch")
       .flatMap { try? JSONDecoder().decode([PinnedNotchApp].self, from: $0) } ?? initialLaunch
     super.init()
+    iconRefresh = FileIcons.shared.changes.filter { $0.pathExtension == "app" }
+      .sink { [weak self] _ in self?.objectWillChange.send() }
     if !defaults.bool(forKey: "skippy.migratedLauncherAppPins") {
       existingPins.forEach { launcherPins.add($0.id) }
       defaults.set(true, forKey: "skippy.migratedLauncherAppPins")
@@ -706,7 +710,7 @@ enum ToolTextSummary: Equatable {
 
   func icon(for app: PinnedNotchApp) -> NSImage {
     guard let url = app.installedURL else { return NSImage(systemSymbolName: "app.dashed", accessibilityDescription: nil) ?? NSImage() }
-    return NSWorkspace.shared.icon(forFile: url.path)
+    return FileIcons.shared.image(for: url)
   }
 
   func launch(_ app: PinnedNotchApp, onOpen: (@MainActor () -> Void)? = nil) {
@@ -2075,7 +2079,7 @@ private struct DownloadFileIcon: View {
   @State private var image: NSImage?
 
   var body: some View {
-    Image(nsImage: image ?? NSWorkspace.shared.icon(forFile: url.path))
+    Image(nsImage: image ?? FileIcons.placeholder(url))
       .resizable().scaledToFit().frame(width: 44, height: 44)
       .overlay(alignment: .bottomTrailing) {
         if !url.pathExtension.isEmpty {
@@ -2260,8 +2264,7 @@ struct FileShelfContents: View {
           RoundedRectangle(cornerRadius: 4).fill(skin.palette.accent.opacity(0.2))
             .frame(width: 27, height: 21).rotationEffect(.degrees(-10)).offset(x: 3, y: -4)
         }
-        Image(nsImage: NSWorkspace.shared.icon(forFile: item.effectiveURL.path))
-          .resizable().aspectRatio(contentMode: .fit).frame(width: 29, height: 29)
+        FileTypeIcon(url: item.effectiveURL, size: 29)
       }.frame(width: 34)
       VStack(alignment: .leading, spacing: 2) {
         Text(title).font(.system(size: 12, weight: .medium)).lineLimit(1)

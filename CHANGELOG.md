@@ -5,6 +5,7 @@
 ## [1.0.0-beta.26](https://github.com/AppsForMac/skippy-beta/releases/tag/v1.0.0-beta.26) · 14 December 2026
 
 - Replaced the former product name throughout the app, Swift modules, Services, Shortcuts, search, ZIP manifests, test fixtures and build instructions. A group of files on the File Shelf is called a collection.
+- Fixed a freeze reproduced during Intel testing when the Mac icon service stopped replying. File previews show a type-specific symbol immediately while Finder artwork loads separately.
 - Fixed crash paths involving duplicate Quick Pins, duplicate recent actions and counters at their limit. File Shelf imports now flag recovery errors in Shortcuts.
 - Protected clipboard image history during cleanup and rejected redirected storage folders. Cleanup also removes expired image copies once neither the shelf nor clipboard history needs them. Original-file actions now check both the input and the conversion result for changes.
 - Matched File Shelf and Settings backgrounds to the selected Mac appearance and corrected the archive format label.

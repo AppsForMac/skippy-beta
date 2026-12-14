@@ -30,7 +30,7 @@ mkdir -p build/previews
 SKIPPY_PREVIEW_DIRECTORY="$PWD/build/previews" Scripts/test.sh
 ```
 
-The [GitHub workflow](../.github/workflows/macos.yml) only runs for public repositories. It uses standard hosted Macs. Debug tests run on macOS 26 on Apple silicon and Intel. Optimized tests run on macOS 15 on Apple silicon. Each run must complete all suites, render at least 57 window layouts and pass an independent ZIP round trip. Missing suites and skipped tests fail the job. The image job checks both architectures, bundle identity, signature, resources and Shortcuts metadata, then starts the packaged app and checks that it stays running for eight seconds. The workflow never publishes a release.
+The [GitHub workflow](../.github/workflows/macos.yml) only runs for public repositories. It uses standard hosted Macs. Debug tests run on macOS 26 on Apple silicon and on macOS 15 and 26 on Intel. Intel jobs report the last active test and a sample of the call stack if progress stops for 90 seconds. Optimized tests run on macOS 15 on Apple silicon. Each run must complete all suites, render at least 57 window layouts and pass an independent ZIP round trip. Missing suites and skipped tests fail the job. The image job checks both architectures, bundle identity, signature, resources and Shortcuts metadata, then starts the packaged app and checks that it stays running for eight seconds. The workflow never publishes a release.
 
 The installed app needs a single historical identifier to read the previous open beta’s settings and library. The source scan permits that constant only in BetaUpgrade.swift and rejects old branding in all other tracked files and packaged resources. It also checks the beta identity and selected commercial dependencies.
 

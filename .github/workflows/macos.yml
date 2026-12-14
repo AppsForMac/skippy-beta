@@ -20,6 +20,8 @@ jobs:
             configuration: debug
           - runner: macos-26-intel
             configuration: debug
+          - runner: macos-15-intel
+            configuration: debug
           - runner: macos-15
             configuration: release
     runs-on: ${{ matrix.runner }}
@@ -38,7 +40,11 @@ jobs:
           CONFIGURATION: ${{ matrix.configuration }}
         run: |
           set -eo pipefail
-          Scripts/test.sh -c "$CONFIGURATION" 2>&1 | tee "$RUNNER_TEMP/tests.log"
+          if [[ "$(uname -m)" == x86_64 ]]; then
+            Scripts/test-intel.sh
+          else
+            Scripts/test.sh -c "$CONFIGURATION" 2>&1 | tee "$RUNNER_TEMP/tests.log"
+          fi
           python3 Scripts/check-tests.py "$RUNNER_TEMP/tests.log" "$SKIPPY_PREVIEW_DIRECTORY"
       - name: Save selected sample layouts for review
         if: matrix.runner == 'macos-26' && github.event_name == 'push'

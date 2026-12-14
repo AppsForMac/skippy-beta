@@ -64,7 +64,7 @@ struct WelcomeView: View {
       tutorialPage(
         title: "Meet Skippy.",
         body: "Hover over Scout to reveal your pins. Click Scout to hold the launcher open, or use More to browse the Drawer.") {
-          Image(nsImage: NSApp.applicationIconImage).resizable().scaledToFit().frame(width: 144, height: 144)
+          Image(nsImage: NativeArtwork.appIcon).resizable().scaledToFit().frame(width: 144, height: 144)
         }
     case .collect:
       tutorialPage(
