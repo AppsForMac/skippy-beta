@@ -100,7 +100,7 @@ The standalone palette workspace, palette discovery, contrast checker, screen re
 
 ## Build from source
 
-Use a Mac with the full Xcode app selected as the developer toolchain. Xcode 26 or newer is recommended. The package targets macOS 14 and uses Swift 5 language mode. The first build fetches [ZIPFoundation 0.9.20](https://github.com/weichsel/ZIPFoundation/tree/0.9.20), pinned in `Package.resolved`.
+Use a Mac with the full Xcode app selected as the developer toolchain. Use Xcode 26 or newer. The package targets macOS 14 and uses Swift 5 language mode. The first build fetches [ZIPFoundation 0.9.20](https://github.com/weichsel/ZIPFoundation/tree/0.9.20), pinned in `Package.resolved`.
 
 ```sh
 git clone --branch v1.0.0-beta.25 https://github.com/AppsForMac/skippy-beta.git

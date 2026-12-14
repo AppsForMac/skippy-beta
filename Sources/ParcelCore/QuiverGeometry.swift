@@ -207,7 +207,7 @@ public enum ToolNavigationDirection {
       case .down: advance = -dy
       }
       guard advance > 1 else { continue }
-      let distance = hypot(dx, dy)
+      let distance: CGFloat = hypot(dx, dy)
       if distance < (closest?.distance ?? .infinity) {
         closest = (candidate, distance)
       }
