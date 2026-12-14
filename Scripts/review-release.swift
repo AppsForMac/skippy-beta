@@ -56,6 +56,46 @@ guard let settings = start.first(where: { $0.name == "Skippy Settings" }) else {
 }
 try shot(settings,"privacy")
 guard CGPreflightPostEventAccess() else { print("::warning::Runner cannot post keys"); exit(0) }
+func attr(_ node: AXUIElement, _ key: String) -> AnyObject? {
+  var result: CFTypeRef?
+  guard AXUIElementCopyAttributeValue(node, key as CFString, &result) == .success else { return nil }
+  return result
+}
+func axTitle(_ node: AXUIElement) -> String {
+  for key in ["AXTitle","AXDescription","AXHelp"] {
+    if let label = attr(node,key) as? String, !label.isEmpty { return label }
+  }
+  return ""
+}
+func controls(_ root: AXUIElement, depth: Int = 0) -> [(String,AXUIElement)] {
+  guard depth < 18 else { return [] }
+  var result = [(String,AXUIElement)]()
+  if let role = attr(root,"AXRole") as? String, role == "AXButton" {
+    result.append((axTitle(root),root))
+  }
+  for child in attr(root,"AXChildren") as? [AXUIElement] ?? [] {
+    result += controls(child, depth: depth + 1)
+  }
+  return result
+}
+func inspect(_ title: String) -> [(String,AXUIElement)] {
+  guard AXIsProcessTrusted() else { return [] }
+  let windows = attr(AXUIElementCreateApplication(pid),"AXWindows") as? [AXUIElement] ?? []
+  guard let w = windows.first(where: { axTitle($0) == title }) else {
+    print("AX not exposed",title); return []
+  }
+  let names = controls(w)
+  print("BUTTONS",title, names.map { $0.0 })
+  return names
+}
+print("AX trust", AXIsProcessTrusted())
+for page in ["General","Placement","Pins","Shortcuts","Files","Advanced","About","Privacy"] {
+  let matched = inspect(settings.name).filter { $0.0 == page }
+  if matched.count == 1, AXUIElementPerformAction(matched[0].1, "AXPress" as CFString) == .success {
+    usleep(650000)
+    try shot(settings,"settings-"+page)
+  }
+}
 let cases = [(kVK_ANSI_T,"Temporal"),(kVK_ANSI_I,"Pick colour"),(kVK_ANSI_K,"Calculator"),
              (kVK_ANSI_C,"Clipboard"),(kVK_ANSI_F,"File Shelf"),(kVK_ANSI_Q,"QR tools"),
              (kVK_ANSI_V,"Convert files"), (kVK_ANSI_Z,"Compress files"), (kVK_ANSI_X,"Extract archive"),
@@ -69,6 +109,7 @@ for (code,name) in cases {
   guard let w = visible().first(where: { $0.name == "Skippy · " + name }) else {
     print("::warning::Shortcut did not show", name, visible().map { $0.name }); missed += 1; continue
   }
+  _ = inspect(w.name)
   try shot(w,"open-" + String(code))
   if code == kVK_ANSI_K && app.isActive {
     for digit in [kVK_ANSI_1, kVK_ANSI_2, kVK_ANSI_KeypadMultiply, kVK_ANSI_3, kVK_Return] {
