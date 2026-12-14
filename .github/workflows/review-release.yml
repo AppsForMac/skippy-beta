@@ -1,0 +1,44 @@
+name: Published beta UI
+on:
+  push:
+    branches: [qa/beta26-ui]
+    paths: ['Scripts/review-release.swift', '.github/workflows/review-release.yml']
+permissions:
+  contents: read
+jobs:
+  release:
+    if: github.event.repository.visibility == 'public' && github.repository == 'AppsForMac/skippy-beta'
+    runs-on: macos-15
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Inspect released beta on first launch
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          set -euo pipefail
+          swiftc Scripts/review-release.swift -o "$RUNNER_TEMP/probe"
+          cd "$RUNNER_TEMP"
+          mkdir evidence
+          curl -fsSL https://github.com/AppsForMac/skippy-beta/releases/download/v1.0.0-beta.26/Skippy-Beta-1.0.0-26.dmg -o beta.dmg
+          echo "755143c60c91091f70a82231eea9231a00fe45ee5a56714981ba6ec2f96b6f76  beta.dmg" | shasum -a 256 -c -
+          volume="$(mktemp -d)"
+          hdiutil attach -readonly -nobrowse -mountpoint "$volume" beta.dmg
+          trap 'hdiutil detach "$volume"' EXIT
+          ditto "$volume/Skippy Beta.app" "$RUNNER_TEMP/Skippy Beta.app"
+          codesign --verify --deep --strict "Skippy Beta.app"
+          cd evidence
+          "$RUNNER_TEMP/Skippy Beta.app/Contents/MacOS/Skippy" &
+          pid=$!
+          trap 'kill "$pid" || true; wait "$pid" || true; hdiutil detach "$volume"' EXIT
+          sleep 8
+          "$RUNNER_TEMP/probe" "$pid"
+          kill -0 "$pid"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: Published-window-check
+          path: ${{ runner.temp }}/evidence/*.png
+          retention-days: 3

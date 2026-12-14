@@ -1,0 +1,76 @@
+import AppKit
+import Carbon
+
+guard ProcessInfo.processInfo.environment["GITHUB_ACTIONS"] == "true",
+      ProcessInfo.processInfo.environment["RUNNER_ENVIRONMENT"] == "github-hosted",
+      let pid = Int32(CommandLine.arguments[1]),
+      let app = NSRunningApplication(processIdentifier: pid), app.bundleIdentifier == "app.tryskippy.open-beta"
+else { fatalError("This check requires a fresh hosted Mac and the beta bundle.") }
+struct Window {
+  let name: String
+  let frame: CGRect
+  let id: Int
+}
+func visible() -> [Window] {
+  guard let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
+          as? [[String:Any]] else { return [] }
+  return list.compactMap { item in
+    guard item["kCGWindowOwnerPID"] as? Int32 == pid, let id = item["kCGWindowNumber"] as? Int,
+      let bounds = item["kCGWindowBounds"] as? [String:Any], let frame = CGRect(dictionaryRepresentation: bounds as CFDictionary)
+      else { return nil }
+    return Window(name: item["kCGWindowName"] as? String ?? "", frame: frame, id: id)
+  }
+}
+func shot(_ w: Window, _ filename: String) throws {
+  let cmd = Process()
+  cmd.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+  cmd.arguments = ["-x","-o","-l", String(w.id), filename + ".png"]
+  try cmd.run()
+  cmd.waitUntilExit()
+  precondition(cmd.terminationStatus == 0)
+  print("Captured", filename, w.name, w.frame)
+}
+func key(_ code: Int) {
+  for down in [true,false] {
+    let e = CGEvent(keyboardEventSource: nil, virtualKey: CGKeyCode(code), keyDown: down)!
+    e.flags = [.maskControl,.maskAlternate,.maskCommand]
+    e.post(tap: .cghidEventTap)
+    usleep(90000)
+  }
+  usleep(950000)
+}
+func pin(_ w: Window) {
+  let pos = CGPoint(x: w.frame.maxX - 54, y: w.frame.minY + 22)
+  for kind in [CGEventType.mouseMoved,.leftMouseDown,.leftMouseUp] {
+    CGEvent(mouseEventSource:nil,mouseType:kind,mouseCursorPosition:pos,mouseButton:.left)?.post(tap:.cghidEventTap)
+    usleep(95000)
+  }
+  usleep(800000)
+}
+print("Preflight", CGPreflightScreenCaptureAccess(), CGPreflightPostEventAccess())
+guard CGPreflightScreenCaptureAccess() else { print("::warning::Runner cannot capture windows"); exit(0) }
+let start = visible()
+print("Startup", start.map { $0.name })
+guard let settings = start.first(where: { $0.name == "Skippy Settings" }) else {
+  print("::error::Privacy window not found on first launch"); exit(1)
+}
+try shot(settings,"privacy")
+guard CGPreflightPostEventAccess() else { print("::warning::Runner cannot post keys"); exit(0) }
+let cases = [(kVK_ANSI_T,"Temporal"),(kVK_ANSI_I,"Pick colour"),(kVK_ANSI_K,"Calculator"),
+             (kVK_ANSI_C,"Clipboard"),(kVK_ANSI_F,"File Shelf"),(kVK_ANSI_Q,"QR tools")]
+var missed = 0
+for (code,name) in cases {
+  key(code)
+  guard let w = visible().first(where: { $0.name == "Skippy · " + name }) else {
+    print("::warning::Shortcut did not show", name, visible().map { $0.name }); missed += 1; continue
+  }
+  try shot(w,"open-" + String(code))
+  if code == kVK_ANSI_T || code == kVK_ANSI_I {
+    pin(w)
+    if let other = visible().first(where: { $0.name == w.name && $0.id != w.id }) {
+      try shot(other, "pinned-" + String(code))
+    } else { print("::warning::Pin transition not confirmed",name) }
+  }
+}
+print("Verified hotkeys",cases.count - missed)
+if missed > 0 { exit(1) }
