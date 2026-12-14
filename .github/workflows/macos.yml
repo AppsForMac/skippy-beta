@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: macOS-${{ github.ref }}
+  group: Skippy-macOS-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   tests:
@@ -40,6 +40,14 @@ jobs:
           set -eo pipefail
           Scripts/test.sh -c "$CONFIGURATION" 2>&1 | tee "$RUNNER_TEMP/tests.log"
           python3 Scripts/check-tests.py "$RUNNER_TEMP/tests.log" "$SKIPPY_PREVIEW_DIRECTORY"
+      - name: Save selected sample layouts for review
+        if: matrix.runner == 'macos-26' && github.event_name == 'push'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: File-Shelf-layouts
+          path: ${{ runner.temp }}/layouts/hub-*.png
+          retention-days: 1
+          if-no-files-found: error
       - name: Archive a Unicode file and check it independently
         run: |
           set -eo pipefail

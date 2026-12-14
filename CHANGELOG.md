@@ -6,7 +6,8 @@
 
 - Replaced the former product name throughout the app, Swift modules, Services, Shortcuts, search, ZIP manifests, test fixtures and build instructions. A group of files on the File Shelf is called a collection.
 - Fixed crash paths involving duplicate Quick Pins, duplicate recent actions and counters at their limit. File Shelf imports now flag recovery errors in Shortcuts.
-- Protected clipboard image history during cleanup and rejected redirected storage folders. Original-file actions now check both the input and the conversion result for changes.
+- Protected clipboard image history during cleanup and rejected redirected storage folders. Cleanup also removes expired image copies once neither the shelf nor clipboard history needs them. Original-file actions now check both the input and the conversion result for changes.
+- Matched File Shelf and Settings backgrounds to the selected Mac appearance and corrected the archive format label.
 - Added native Intel and Apple silicon tests, release-mode coverage, window rendering, a ZIP round trip, a launch check and a universal installer check.
 
 ### Updating from open beta 25

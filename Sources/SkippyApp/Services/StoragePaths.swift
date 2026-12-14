@@ -11,6 +11,7 @@ enum StoragePaths {
     for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent(
       "Skippy Beta", isDirectory: true)
   #endif
+  static let history = root.appendingPathComponent("clipboard-history.json")
   static let library = root.appendingPathComponent("collections.json")
   static let prepared = root.appendingPathComponent("Prepared", isDirectory: true)
   static let exports = root.appendingPathComponent("Exports", isDirectory: true)

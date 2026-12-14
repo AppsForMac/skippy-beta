@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 import SkippyCore
 import XCTest
 @testable import SkippyApp
@@ -134,12 +135,39 @@ import XCTest
     let abandoned = StoragePaths.received.appendingPathComponent(UUID().uuidString)
     for url in [image, abandoned] { try Data([1]).write(to: url) }
     defer { try? FileManager.default.removeItem(at: image) }
+    let expired = images.appendingPathComponent(UUID().uuidString + ".png")
+    try Data([2]).write(to: expired)
+    let history = [ClipboardEntry(kind: .image, paths: [image.path], title: "Image", detail: "Test")]
+    try JSONEncoder().encode(history).write(to: StoragePaths.history)
+    defer { try? FileManager.default.removeItem(at: StoragePaths.history) }
     let future = Date().addingTimeInterval(60)
     _ = try CacheCare.removeUnused(boxes: [], olderThan: future)
     XCTAssertTrue(FileManager.default.fileExists(atPath: image.path))
     XCTAssertFalse(FileManager.default.fileExists(atPath: abandoned.path))
+    XCTAssertFalse(FileManager.default.fileExists(atPath: expired.path))
+    try Data("unreadable".utf8).write(to: StoragePaths.history)
+    XCTAssertThrowsError(try CacheCare.removeUnused(boxes: [], olderThan: future))
+    XCTAssertTrue(FileManager.default.fileExists(atPath: image.path))
   }
   #endif
+
+  func testShelfAndSettingsTextContrastInBothAppearances() {
+    for scheme in [ColorScheme.light, .dark] {
+      var environment = EnvironmentValues()
+      environment.colorScheme = scheme
+      func luminance(_ color: Color) -> Double {
+        let rgb = color.resolve(in: environment)
+        return 0.2126 * Double(rgb.linearRed) + 0.7152 * Double(rgb.linearGreen) + 0.0722 * Double(rgb.linearBlue)
+      }
+      let background = luminance(Ink.cream)
+      XCTAssertEqual(luminance(Ink.text) > background, scheme == .dark)
+      for label in [Ink.text, Ink.secondary] {
+        let value = luminance(label)
+        let ratio = (max(value, background) + 0.05) / (min(value, background) + 0.05)
+        XCTAssertGreaterThanOrEqual(ratio, 4.5)
+      }
+    }
+  }
 
   func testFinderServiceNamesMatchRuntimeSelectors() throws {
     let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()

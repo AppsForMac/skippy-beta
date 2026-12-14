@@ -30,7 +30,7 @@ struct BinView: View {
                 ToolTile(module: .fileShelf, size: 38).frame(width: 48, height: 44)
                 VStack(alignment: .leading, spacing: 4) {
                   Text(entry.box.name).font(.system(size: 12, weight: .medium)).lineLimit(1)
-                  Text("\(entry.box.items.count) piece\(entry.box.items.count == 1 ? "" : "s") · expires \(entry.expiresAt.formatted(date: .abbreviated, time: .omitted))")
+                  Text("\(entry.box.items.count) item\(entry.box.items.count == 1 ? "" : "s") · expires \(entry.expiresAt.formatted(date: .abbreviated, time: .omitted))")
                     .font(.system(size: 10)).foregroundStyle(Ink.secondary)
                 }
                 Spacer(minLength: 4)

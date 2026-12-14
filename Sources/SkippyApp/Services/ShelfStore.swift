@@ -519,7 +519,7 @@ enum ShelfPhase: Equatable { case open, receiving, preparing, packing, ready }
   func ingestText(_ text: String, into boxID: UUID? = nil) {
     guard !busy else { return }
     guard text.utf8.count <= 8 * 1024 * 1024 else {
-      error = "This text is too large for a clipboard piece. Save it as a file, then add the file."
+      error = "This text is too large for a clipboard item. Save it as a file, then add the file."
       return
     }
     let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -983,7 +983,7 @@ enum ShelfPhase: Equatable { case open, receiving, preparing, packing, ready }
     }
     guard box.items.allSatisfy({ FileManager.default.fileExists(atPath: $0.effectiveURL.path) })
     else {
-      fail("A collection item is missing. Locate it, restore its original, or remove it before sealing.")
+      fail("A collection item is missing. Locate it, restore its original, or remove it before packing.")
       finished?(nil)
       return
     }
@@ -1020,7 +1020,7 @@ enum ShelfPhase: Equatable { case open, receiving, preparing, packing, ready }
     phase = .packing
     progress = 0
     archiveURL = nil
-    progressLabel = "Gathering your pieces"
+    progressLabel = "Collecting files"
     job = Task { [self] in
       do {
         let result = try await Task.detached(priority: .userInitiated) {

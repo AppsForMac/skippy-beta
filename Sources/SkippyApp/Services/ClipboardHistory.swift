@@ -38,7 +38,7 @@ struct ClipboardEntry: Codable, Identifiable, Equatable {
   @Published var filter: ClipboardEntryKind?
   private var timer: Timer?
   private var changeCount = NSPasteboard.general.changeCount
-  private let historyURL = StoragePaths.root.appendingPathComponent("clipboard-history.json")
+  private let historyURL = StoragePaths.history
   private let persistsHistory: Bool
 
   init(persist: Bool = true) {

@@ -111,7 +111,7 @@ struct PreferencesView: View {
     .frame(minWidth: 640, minHeight: 470)
     .background(Ink.paper).foregroundStyle(Ink.text)
     .tint(Ink.green)
-    .preferredColorScheme(.light)
+    .preferredColorScheme(skins.skin == .night ? .dark : .light)
     .animation(reduceMotion ? nil : .smooth(duration: 0.23), value: tab)
   }
   private var keyboardShortcuts: some View {

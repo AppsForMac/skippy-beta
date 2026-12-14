@@ -4,17 +4,17 @@ import SwiftUI
 /// geometry, hit targets, state machine and accessibility structure —
 /// the skin changes palette and illustration, never behaviour.
 ///
-/// - Kraft Courier: the core brand — cardboard/kraft, paper, metal clip.
-/// - Night Messenger: dark, softly glowing.
-/// - Moss Courier: hand-painted natural materials, earthy warmth.
+/// - Kraft: the core brand — cardboard/kraft, paper, metal clip.
+/// - Blue-grey dark: dark, softly glowing.
+/// - Moss: hand-painted natural materials, earthy warmth.
 enum SkippySkin: String, Codable, CaseIterable, Identifiable {
   case kraft, night, moss, slate
   var id: String { rawValue }
   var name: String {
     switch self {
-    case .kraft: return "Kraft Courier"
-    case .night: return "Night Messenger"
-    case .moss: return "Moss Courier"
+    case .kraft: return "Kraft"
+    case .night: return "Blue-grey dark"
+    case .moss: return "Moss"
     case .slate: return "Blue-grey"
     }
   }
@@ -24,22 +24,6 @@ enum SkippySkin: String, Codable, CaseIterable, Identifiable {
     case .night: return "Dark, softly glowing, quiet after hours."
     case .moss: return "Hand-painted natural materials, earthy warmth."
     case .slate: return "Cool blue-grey surfaces with a teal accent."
-    }
-  }
-  var satchelBody: Color {
-    switch self {
-    case .kraft: return Color(red: 0.68, green: 0.47, blue: 0.28)
-    case .night: return Color(red: 0.22, green: 0.29, blue: 0.35)
-    case .moss: return Color(red: 0.37, green: 0.47, blue: 0.29)
-    case .slate: return Color(red: 0.31, green: 0.43, blue: 0.55)
-    }
-  }
-  var satchelFlap: Color {
-    switch self {
-    case .kraft: return Color(red: 0.89, green: 0.76, blue: 0.56)
-    case .night: return Color(red: 0.36, green: 0.45, blue: 0.50)
-    case .moss: return Color(red: 0.72, green: 0.74, blue: 0.52)
-    case .slate: return Color(red: 0.57, green: 0.69, blue: 0.77)
     }
   }
   /// The shelf palette for this skin.

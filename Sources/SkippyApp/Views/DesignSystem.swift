@@ -2,7 +2,21 @@ import AppKit
 import SwiftUI
 
 enum Ink {
-  private static var palette: SkinPalette { SkippySkin.slate.palette }
+  // Resolve the same appearance as the native controls in each window.
+  private static func adaptive(_ light: Color, _ dark: Color) -> Color {
+    let day = NSColor(light), night = NSColor(dark)
+    return Color(nsColor: NSColor(name: nil) { appearance in
+      appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? night : day
+    })
+  }
+  private static let palette: SkinPalette = {
+    let light = SkippySkin.slate.palette, dark = SkippySkin.night.palette
+    return SkinPalette(
+      paper: adaptive(light.paper, dark.paper), cream: adaptive(light.cream, dark.cream),
+      canvas: adaptive(light.canvas, dark.canvas), accent: adaptive(light.accent, dark.accent),
+      accentSoft: adaptive(light.accentSoft, dark.accentSoft), text: adaptive(light.text, dark.text),
+      secondary: adaptive(light.secondary, dark.secondary), line: adaptive(light.line, dark.line))
+  }()
   static var paper: Color { palette.paper }
   static var cream: Color { palette.cream }
   static var canvas: Color { palette.canvas }

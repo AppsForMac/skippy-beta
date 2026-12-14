@@ -27,6 +27,9 @@ assert config["SkippyReleaseChannel"] == "Open Beta"
 if len(sys.argv) == 2:
     contents = Path(sys.argv[1]) / "Contents"
     assert plistlib.loads((contents / "Info.plist").read_bytes()) == config
+    executable = (contents / "MacOS/Skippy").read_bytes()
+    for forbidden in (b"LicenseManager", b"ActivationClient", b"CheckoutSession"):
+        assert forbidden not in executable, "Unexpected commercial dependency"
     resources = contents / "Resources"
     for file in ["PrivacyInfo.xcprivacy", "AppIcon.icns", "MPL-2.0.txt", "Acknowledgements.txt", "paper-seal.wav"]:
         assert (resources / file).stat().st_size > 0, file

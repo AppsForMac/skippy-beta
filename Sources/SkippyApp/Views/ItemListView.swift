@@ -43,7 +43,7 @@ struct ItemListView: View {
             Image(systemName: "plus.rectangle.on.folder").font(.system(size: 25, weight: .ultraLight))
               .foregroundStyle(Ink.moss)
             VStack(alignment: .leading, spacing: 5) {
-              Text("Start with a few pieces.").font(.system(size: 12, weight: .medium))
+              Text("Add files to this collection.").font(.system(size: 12, weight: .medium))
               Text("Files, folders and images are all welcome. Pin what matters — the shelf tidies itself daily.")
                 .font(.system(size: 11))
                 .foregroundStyle(Ink.secondary)

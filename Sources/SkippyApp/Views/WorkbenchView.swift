@@ -93,7 +93,7 @@ struct WorkbenchView: View {
   private var sidebar: some View {
     VStack(alignment: .leading, spacing: 0) {
       BrandMark().padding(.top, 38).padding(.horizontal, 25).padding(.bottom, 7)
-      Text("A little care for your files.").font(.system(size: 10)).foregroundStyle(Ink.secondary)
+      Text("File Shelf").font(.system(size: 10)).foregroundStyle(Ink.secondary)
         .padding(.horizontal, 25).padding(.bottom, 32)
       HStack {
         Text("YOUR COLLECTIONS").font(.system(size: 9, weight: .semibold)).tracking(1.8)
@@ -116,7 +116,7 @@ struct WorkbenchView: View {
                   Image(systemName: "bag").font(.system(size: 15, weight: .light))
                   VStack(alignment: .leading, spacing: 4) {
                     Text(box.name).font(.system(size: 12, weight: .medium)).lineLimit(1)
-                    Text("\(box.items.count) piece\(box.items.count == 1 ? "" : "s")")
+                    Text("\(box.items.count) item\(box.items.count == 1 ? "" : "s")")
                       .font(.system(size: 10)).foregroundStyle(Ink.secondary)
                   }
                   Spacer(minLength: 0)
@@ -146,7 +146,7 @@ struct WorkbenchView: View {
           Label("Bin (\(store.trashedBoxes.count))", systemImage: "trash")
         }.buttonStyle(.plain)
         Button { AppController.shared.toggleDropPopup() } label: {
-          Label("Meet your courier", systemImage: "bag")
+          Label("Show Scout", systemImage: "bag")
         }.buttonStyle(.plain)
         Text("\(shortcuts.shortcut.displayName) · from anywhere").font(.system(size: 10))
           .foregroundStyle(Ink.secondary)
@@ -265,14 +265,14 @@ struct WorkbenchView: View {
     ScrollView {
       VStack(alignment: .leading, spacing: 23) {
         HStack {
-          Text("A LITTLE FINISHING").font(.system(size: 9, weight: .semibold)).tracking(1.5)
+          Text("ARCHIVE OPTIONS").font(.system(size: 9, weight: .semibold)).tracking(1.5)
           Spacer()
           Image(systemName: "paperclip").font(.system(size: 12)).foregroundStyle(Ink.moss)
         }.foregroundStyle(Ink.secondary)
         // Preparing only makes sense when images are involved.
         if !store.imageItems.isEmpty || store.items.contains(where: { $0.preparedPath != nil }) {
           VStack(alignment: .leading, spacing: 12) {
-            Text("Make it ready.").font(.custom(Ink.serif, size: 22)).foregroundStyle(Ink.green)
+            Text("Prepare images").font(.custom(Ink.serif, size: 22)).foregroundStyle(Ink.green)
             Text("Resize, change format or lighten your images. We'll make copies.").font(
               .system(size: 11)
             ).foregroundStyle(Ink.secondary).lineSpacing(3)
@@ -295,9 +295,9 @@ struct WorkbenchView: View {
           Divider().overlay(Ink.line)
         }
         VStack(alignment: .leading, spacing: 12) {
-          Text("Pack as ZIP").font(.system(size: 12, weight: .semibold)).foregroundStyle(
+          Text("Pack as \(store.packaging.format.label)").font(.system(size: 12, weight: .semibold)).foregroundStyle(
             Ink.green)
-          Text("Only when you need a package. The shelf itself is the product.")
+          Text("Combine these files into one archive. Your originals stay in place.")
             .font(.system(size: 10)).foregroundStyle(Ink.secondary).lineSpacing(3)
           VStack(alignment: .leading, spacing: 7) {
             Text("Format").font(.system(size: 11)).foregroundStyle(Ink.secondary)
@@ -332,14 +332,14 @@ struct WorkbenchView: View {
           }
           Text(store.packaging.strength.hint).font(.system(size: 10)).foregroundStyle(
             Ink.secondary)
-          Toggle("Clean Mac ZIP clutter", isOn: $store.packaging.cleanMacMetadata).font(
+          Toggle("Exclude Mac metadata", isOn: $store.packaging.cleanMacMetadata).font(
             .system(size: 11))
           Toggle("Include contents list", isOn: $store.packaging.includeManifest).font(
             .system(size: 11))
           Toggle("Date on package name", isOn: $store.packaging.appendDate).font(.system(size: 11))
           Toggle("Save packed collections to Desktop", isOn: $store.packaging.saveToDesktop).font(
             .system(size: 11))
-          Text("Duplicate names get a gentle number. Your originals aren't renamed.").font(
+          Text("Skippy numbers duplicate names in the archive only.").font(
             .system(size: 10)
           ).foregroundStyle(Ink.secondary).lineSpacing(3)
         }.toggleStyle(.checkbox).disabled(store.busy)
@@ -413,7 +413,7 @@ struct WorkbenchView: View {
         }.buttonStyle(QuietButtonStyle())
           .disabled(store.busy)
       }.padding(.horizontal, 25).padding(.top, 43).padding(.bottom, 20)
-    }.background(Ink.cream.opacity(0.32))
+    }.background(Ink.cream.opacity(reduceTransparency ? 1 : 0.94))
   }
 }
 
@@ -501,9 +501,9 @@ struct SkippyHero: View {
     if hovering { return "A little room for your files." }
     switch store.phase {
     case .packing: return "Packing your files…"
-    case .preparing: return "A little finishing touch…"
+    case .preparing: return "Preparing files…"
     case .ready: return "Packed. Ready to go."
-    case .receiving: return "Receiving your pieces…"
+    case .receiving: return "Receiving files…"
     case .open:
       return store.items.isEmpty ? "Drop a few files." : "Your files, together."
     }
@@ -515,6 +515,6 @@ struct SkippyHero: View {
       return "Put files down here. Go where you’re going. Pick them up again."
     }
     return
-      "\(store.items.count) piece\(store.items.count == 1 ? "" : "s") · \(store.items.contains(where:{$0.isDirectory}) ? "files & folders" : byteString(store.current?.totalBytes ?? 0)) · grab the satchel to pick up your files"
+      "\(store.items.count) item\(store.items.count == 1 ? "" : "s") · \(store.items.contains(where:{$0.isDirectory}) ? "files & folders" : byteString(store.current?.totalBytes ?? 0)) · drag the File Shelf icon to share"
   }
 }

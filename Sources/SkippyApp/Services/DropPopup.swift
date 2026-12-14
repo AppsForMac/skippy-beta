@@ -1464,12 +1464,12 @@ private final class CourierHostingView: NSHostingView<AnyView> {
           self?.cancelHide()
           self?.showingFolder = true
           self?.fitContents()
-          self?.message = "Receiving your pieces…"
+          self?.message = "Receiving files…"
           store?.beginReceiving()
         } else {
           store?.endReceiving()
-          if self?.message == "Receiving your pieces…" {
-            self?.message = "Received. Pick up your pieces, or pack them together."
+          if self?.message == "Receiving files…" {
+            self?.message = "Received. Drag files out or pack them into an archive."
           }
           self?.scheduleHide(after: 1.2)
         }
@@ -1488,7 +1488,7 @@ private final class CourierHostingView: NSHostingView<AnyView> {
     failed = error != nil
     if error != nil { showingFolder = true; fitContents() }
     statusVisible = true
-    message = error ?? (added == 0 ? "Already tucked safely in this collection." : "Tucked in. Keep going, or pack it up.")
+    message = error ?? (added == 0 ? "Already in this collection." : "Added to the File Shelf.")
     reveal += 1
     if added > 0 { Toaster.shared.tip("drag-name", "Drag the collection name to pack a ZIP and send it anywhere.") }
     scheduleHide(after: 1.2)
@@ -1507,7 +1507,7 @@ private final class CourierHostingView: NSHostingView<AnyView> {
     hasReceipt = true
     failed = false
     statusVisible = false
-    message = "Pick up your pieces, or pack them together."
+    message = "Drag files out or pack them into an archive."
     expand()
     resizeKeepingAnchor()
     recordActivity()
@@ -1597,7 +1597,7 @@ private final class CourierHostingView: NSHostingView<AnyView> {
       let count = try store.copyShelfFiles(in: focusedBox, itemID: item, matchingSearch: item == nil && store.isSearching)
       failed = false
       statusVisible = true
-      message = "Copied \(count) piece\(count == 1 ? "" : "s"). Pack first to copy one collection ZIP."
+      message = "Copied \(count) item\(count == 1 ? "" : "s"). Pack first to copy one collection ZIP."
       reveal += 1
     } catch { report(error.localizedDescription) }
   }
@@ -1771,7 +1771,7 @@ private final class CourierHostingView: NSHostingView<AnyView> {
     store.error = nil
     store.paste()
     if let error = store.error { store.error = nil; report(error) }
-    else { message = store.notice ?? "Clipboard pieces tucked into your collection."; failed = false }
+    else { message = store.notice ?? "Clipboard items added to your collection."; failed = false }
   }
   private func report(_ error: String) { failed = true; statusVisible = true; message = error; expand() }
   func feedback(_ text: String, isError: Bool = false) {

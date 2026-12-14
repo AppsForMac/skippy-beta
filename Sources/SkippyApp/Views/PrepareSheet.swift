@@ -9,7 +9,7 @@ struct PrepareSheet: View {
     VStack(alignment: .leading, spacing: 23) {
       HStack {
         VStack(alignment: .leading, spacing: 7) {
-          Text("A little finishing touch.").font(.custom(Ink.serif, size: 29)).foregroundStyle(
+          Text("Prepare images").font(.custom(Ink.serif, size: 29)).foregroundStyle(
             Ink.green)
           Text(
             "Prepare \(store.imageItems.count) image \(store.imageItems.count == 1 ? "copy" : "copies"). Originals stay safe."

@@ -193,7 +193,7 @@ final class WorkspaceTests: XCTestCase {
     let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
     defer { defaults.removePersistentDomain(forName: name) }
     let previous = PinnedNotchApp(bundleIdentifier: "com.apple.TextEdit", name: "TextEdit")
-    defaults.set(try JSONEncoder().encode([previous]), forKey: "skippy.notch.pinnedApps.v1")
+    defaults.set(try JSONEncoder().encode([previous]), forKey: NotchToolStore.pinnedAppsPreference)
     let tools = NotchToolStore(defaults: defaults)
     XCTAssertEqual(tools.quickLaunchApps.prefix(2), [.defaultMail, .defaultBrowser])
     XCTAssertEqual(tools.quickLaunchApps.last, previous)
@@ -209,7 +209,7 @@ final class WorkspaceTests: XCTestCase {
     let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
     defer { defaults.removePersistentDomain(forName: name) }
     let app = PinnedNotchApp(bundleIdentifier: "com.apple.TextEdit", name: "TextEdit")
-    defaults.set(try JSONEncoder().encode([app]), forKey: "skippy.notch.pinnedApps.v1")
+    defaults.set(try JSONEncoder().encode([app]), forKey: NotchToolStore.pinnedAppsPreference)
     let tools = NotchToolStore(defaults: defaults)
     XCTAssertTrue(tools.launcherPins.contains(app.id))
     tools.launcherPins.remove(app.id)

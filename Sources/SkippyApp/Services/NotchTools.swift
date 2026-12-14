@@ -139,9 +139,10 @@ enum ToolTextSummary: Equatable {
   @Published private(set) var mediaLyrics: String?
   @Published private(set) var downloads: [URL] = []
   @Published private(set) var isKeepingAwake = false
+  static let pinnedAppsPreference = "skippy.notch.pinnedApps.v1"
   @Published private(set) var pinnedApps: [PinnedNotchApp] {
     didSet {
-      if let data = try? JSONEncoder().encode(pinnedApps) { defaults.set(data, forKey: "skippy.notch.pinnedApps.v1") }
+      if let data = try? JSONEncoder().encode(pinnedApps) { defaults.set(data, forKey: Self.pinnedAppsPreference) }
     }
   }
   @Published private(set) var quickLaunchApps: [PinnedNotchApp] = [] {
@@ -179,7 +180,7 @@ enum ToolTextSummary: Equatable {
     let savedColours = defaults.stringArray(forKey: "skippy.sampledColours") ?? []
     recentColours = savedColours
     pickedColour = savedColours.first ?? "#729CBB"
-    let existingPins = defaults.data(forKey: "skippy.notch.pinnedApps.v1")
+    let existingPins = defaults.data(forKey: Self.pinnedAppsPreference)
       .flatMap { try? JSONDecoder().decode([PinnedNotchApp].self, from: $0) } ?? []
     pinnedApps = existingPins
     macros = defaults.data(forKey: "skippy.macros.v1")

@@ -61,7 +61,7 @@ final class ShelfPreviewTests: XCTestCase {
     receipt.receiving(false)
     store.phase = .packing
     store.progress = 0.42
-    store.progressLabel = "Tucking your pieces together"
+    store.progressLabel = "Packing files"
     try render(DropPopupView(shelf: shelf).environmentObject(store), size: shelf.contentSize,
                to: folder.appendingPathComponent("shelf-packing.png"))
     let archive = fixtures.appendingPathComponent("Review.zip")
@@ -72,7 +72,7 @@ final class ShelfPreviewTests: XCTestCase {
     try render(DropPopupView(shelf: shelf).environmentObject(store), size: shelf.contentSize,
                to: folder.appendingPathComponent("shelf-ready.png"))
     store.phase = .open
-    receipt.failure("This file could not be received. Your other pieces are safe.")
+    receipt.failure("This file could not be received. Your other items are safe.")
     try render(DropPopupView(shelf: shelf).environmentObject(store), size: shelf.contentSize,
                to: folder.appendingPathComponent("shelf-error-small.png"))
     for skin in SkippySkin.allCases {

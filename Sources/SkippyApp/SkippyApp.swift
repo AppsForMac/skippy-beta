@@ -60,15 +60,15 @@ extension Notification.Name {
         Divider()
         Button("Share via WhatsApp") { store.shareViaWhatsApp() }.disabled(store.busy)
         Divider()
-        Button("Select all pieces") {
+        Button("Select all items") {
           if let editor = NSApp.keyWindow?.firstResponder as? NSTextView { editor.selectAll(nil) }
           else { store.selectAll() }
         }.keyboardShortcut("a")
 
-        Button("Pin/unpin selected pieces") { store.togglePinSelected() }
+        Button("Pin/unpin selected items") { store.togglePinSelected() }
           .keyboardShortcut("p", modifiers: [.command, .option])
           .disabled(store.selectedItems.isEmpty || store.busy)
-        Button("Remove selected pieces") { store.remove(store.selectedItems) }
+        Button("Remove selected items") { store.remove(store.selectedItems) }
           .keyboardShortcut(.delete, modifiers: [.command])
           .disabled(store.selectedItems.isEmpty || store.busy)
       }

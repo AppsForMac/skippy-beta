@@ -124,8 +124,8 @@ struct DockPickerView: View {
         VStack(alignment: .leading, spacing: 2) {
           Text(box.name).font(.system(size: 12, weight: .medium)).lineLimit(1)
             .foregroundStyle(p.text)
-            .accessibilityLabel("\(box.name), \(box.items.count) piece\(box.items.count == 1 ? "" : "s")")
-          Text("\(box.items.count) piece\(box.items.count == 1 ? "" : "s")")
+            .accessibilityLabel("\(box.name), \(box.items.count) item\(box.items.count == 1 ? "" : "s")")
+          Text("\(box.items.count) item\(box.items.count == 1 ? "" : "s")")
             .font(.system(size: 10)).foregroundStyle(p.secondary)
         }
         Spacer()
