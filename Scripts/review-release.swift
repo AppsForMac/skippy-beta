@@ -57,7 +57,12 @@ guard let settings = start.first(where: { $0.name == "Skippy Settings" }) else {
 try shot(settings,"privacy")
 guard CGPreflightPostEventAccess() else { print("::warning::Runner cannot post keys"); exit(0) }
 let cases = [(kVK_ANSI_T,"Temporal"),(kVK_ANSI_I,"Pick colour"),(kVK_ANSI_K,"Calculator"),
-             (kVK_ANSI_C,"Clipboard"),(kVK_ANSI_F,"File Shelf"),(kVK_ANSI_Q,"QR tools")]
+             (kVK_ANSI_C,"Clipboard"),(kVK_ANSI_F,"File Shelf"),(kVK_ANSI_Q,"QR tools"),
+             (kVK_ANSI_V,"Convert files"), (kVK_ANSI_Z,"Compress files"), (kVK_ANSI_X,"Extract archive"),
+             (kVK_ANSI_D,"Downloads"), (kVK_ANSI_R,"Recent actions"), (kVK_ANSI_E,"Extract text"),
+             (kVK_ANSI_4,"Screenshots"), (kVK_ANSI_B,"Draw on screen"), (kVK_ANSI_N,"Notes"),
+             (kVK_ANSI_W,"Stay awake"), (kVK_ANSI_L,"Calendar"), (kVK_ANSI_A,"Quick Launch"),
+             (kVK_ANSI_S,"Search"), (kVK_ANSI_M,"Music"), (kVK_ANSI_Y,"Mac")]
 var missed = 0
 for (code,name) in cases {
   key(code)
@@ -65,6 +70,18 @@ for (code,name) in cases {
     print("::warning::Shortcut did not show", name, visible().map { $0.name }); missed += 1; continue
   }
   try shot(w,"open-" + String(code))
+  if code == kVK_ANSI_K && app.isActive {
+    for digit in [kVK_ANSI_1, kVK_ANSI_2, kVK_ANSI_KeypadMultiply, kVK_ANSI_3, kVK_Return] {
+      for down in [true, false] {
+        let e = CGEvent(keyboardEventSource: nil, virtualKey: CGKeyCode(digit), keyDown: down)!
+        e.flags = []
+        e.postToPid(pid)
+        usleep(80000)
+      }
+    }
+    usleep(400000)
+    try shot(w,"calculator-result")
+  }
   if code == kVK_ANSI_T || code == kVK_ANSI_I {
     pin(w)
     if let other = visible().first(where: { $0.name == w.name && $0.id != w.id }) {
