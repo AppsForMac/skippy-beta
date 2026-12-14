@@ -1,6 +1,6 @@
 # Skippy Beta in 37 seconds
 
-[Watch on GitHub](https://github.com/AppsForMac/skippy-beta/blob/main/docs/media/Skippy-Beta-Tour.mp4) · [Download the MP4](https://github.com/AppsForMac/skippy-beta/releases/download/v1.0.0-beta.25/Skippy-Beta-Tour.mp4)
+[Watch on GitHub](https://github.com/AppsForMac/skippy-beta/blob/main/docs/media/Skippy-Beta-Tour.mp4) · [Download the MP4](https://github.com/AppsForMac/skippy-beta/releases/download/v1.0.0-beta.26/Skippy-Beta-Tour.mp4)
 
 This silent, captioned tour uses window captures from the running Mac app, edited for timing. Each example uses sample data. The Screenshots chapter shows the controls with no screen content selected.
 

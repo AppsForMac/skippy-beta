@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/AppsForMac/skippy-beta/releases/tag/v1.0.0-beta.25"><strong>Get the beta</strong></a> ·
+  <a href="https://github.com/AppsForMac/skippy-beta/releases/tag/v1.0.0-beta.26"><strong>Get the beta</strong></a> ·
   <a href="https://github.com/AppsForMac/skippy-beta/blob/main/docs/media/Skippy-Beta-Tour.mp4">Watch the tour</a> ·
   <a href="#build-from-source">Build from source</a> ·
   <a href="CHANGELOG.md">What's new</a>
@@ -20,11 +20,11 @@
 
 Drag files from different folders onto one shelf, turn a few screenshots into one image, or copy the colour of a pixel without leaving your work. Scout sits where you put it. Press **Control + Option + Command + Space** to bring it up from another app.
 
-This is the open-source edition of the **1.0.0 website beta**. It includes the 21 tools from build 24. No account, activation key, payment or trial timer is required. Build 25 has its own app identity and local library.
+This is the open-source edition of the **1.0.0 website beta**. It includes the 21 tools from build 24. No account, activation key, payment or trial timer is required. The free beta has its own app identity and local library.
 
 ## Get started
 
-1. **Choose your build.** [Build locally](#build-from-source) with Xcode, or download [Skippy-Beta-1.0.0-25.dmg](https://github.com/AppsForMac/skippy-beta/releases/download/v1.0.0-beta.25/Skippy-Beta-1.0.0-25.dmg) from the [GitHub prerelease](https://github.com/AppsForMac/skippy-beta/releases/tag/v1.0.0-beta.25).
+1. **Choose your build.** [Build locally](#build-from-source) with Xcode, or download [Skippy-Beta-1.0.0-26.dmg](https://github.com/AppsForMac/skippy-beta/releases/download/v1.0.0-beta.26/Skippy-Beta-1.0.0-26.dmg) from the [GitHub prerelease](https://github.com/AppsForMac/skippy-beta/releases/tag/v1.0.0-beta.26).
 2. **Install.** Quit other editions of Skippy to avoid shortcut conflicts. For the disk image, verify the checksum below, open it, drag **Skippy Beta** to Applications and eject the image.
 3. **Choose permissions.** First launch opens **Settings → Privacy**. Clipboard history starts off. You can close Settings and enable permissions when a particular tool needs them.
 4. **Find a tool.** Open Scout, choose the Tool Drawer and type `qr`. Press Return, enter some text and choose **Copy QR**. The star adds a shortcut to Scout. The pin keeps a tool in a movable window.
@@ -32,10 +32,10 @@ This is the open-source edition of the **1.0.0 website beta**. It includes the 2
 > [!IMPORTANT]
 > The test app is ad hoc signed. It has no Apple Developer ID signature or Apple notarization. macOS may block the downloaded app. If that happens, build from the tagged source below. Keep your Mac’s security protections enabled.
 
-To check the disk image, download the [checksum file](https://github.com/AppsForMac/skippy-beta/releases/download/v1.0.0-beta.25/Skippy-Beta-1.0.0-25.dmg.sha256) to the same folder and run this there.
+To check the disk image, download the [checksum file](https://github.com/AppsForMac/skippy-beta/releases/download/v1.0.0-beta.26/Skippy-Beta-1.0.0-26.dmg.sha256) to the same folder and run this there.
 
 ```sh
-shasum -a 256 -c Skippy-Beta-1.0.0-25.dmg.sha256
+shasum -a 256 -c Skippy-Beta-1.0.0-26.dmg.sha256
 ```
 
 The result should end in `OK`. This checks the file against the published copy. It does not verify the developer's identity.
@@ -87,7 +87,7 @@ Hold **Control + Option + Command** and press the key shown. Change these in **S
 | Music | M | Control supported players, including Music and Spotify. |
 | Mac | Y | See processor, memory, available disk, network and uptime readings. |
 
-Scout supports **eight positions** across the menu bar, notch, Dock, floating mode and four screen edges. Add tools and apps in **Settings → Pins**. You can also send Finder selections to the shelf using **Control + Option + Command + P**. Shortcuts actions include Open Skippy, Add Files to File Shelf, Pack Parcel and Search Skippy.
+Scout supports **eight positions** across the menu bar, notch, Dock, floating mode and four screen edges. Add tools and apps in **Settings → Pins**. You can also send Finder selections to the shelf using **Control + Option + Command + P**. Shortcuts actions include Open Skippy, Add Files to File Shelf, Pack Collection and Search Skippy.
 
 The standalone palette workspace, palette discovery, contrast checker, screen recorder, Recording Studio and later screenshot editor are outside this beta. There are no Pro modules in this repository.
 
@@ -103,7 +103,7 @@ The standalone palette workspace, palette discovery, contrast checker, screen re
 Use a Mac with the full Xcode app selected as the developer toolchain. Use Xcode 26 or newer. The package targets macOS 14 and uses Swift 5 language mode. The first build fetches [ZIPFoundation 0.9.20](https://github.com/weichsel/ZIPFoundation/tree/0.9.20), pinned in `Package.resolved`.
 
 ```sh
-git clone --branch v1.0.0-beta.25 https://github.com/AppsForMac/skippy-beta.git
+git clone --branch v1.0.0-beta.26 https://github.com/AppsForMac/skippy-beta.git
 cd skippy-beta
 Scripts/build-macos.sh
 open "build/Skippy Beta.app"
@@ -122,6 +122,8 @@ The script creates a local app for your Mac, bundles the icon and resources, ext
 ## Updates
 
 Open **Settings → About → Source and updates on GitHub**. Under **Releases**, compare the newest beta build with your installed version. To receive release notices, choose **Watch → Custom → Releases** on GitHub.
+
+Build 26 copies your open beta 25 library and settings on first launch. Re-add any saved Apple Shortcuts that still reference the previous actions.
 
 Updates are manual. Quit Skippy Beta, keep a backup of any important files, verify the new download and replace only **Skippy Beta.app**. There is no automatic update or switch to a paid edition. See the [changelog](CHANGELOG.md) for release history.
 

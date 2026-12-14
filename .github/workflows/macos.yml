@@ -11,15 +11,66 @@ concurrency:
   cancel-in-progress: true
 jobs:
   tests:
-    runs-on: macos-26
-    timeout-minutes: 25
+    if: github.event.repository.visibility == 'public'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-26
+            configuration: debug
+          - runner: macos-26-intel
+            configuration: debug
+          - runner: macos-15
+            configuration: release
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 24
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - name: Show build tools
-        run: xcodebuild -version && swift --version
-      - name: Run Swift tests
-        run: Scripts/test.sh
-      - name: Verify macOS app bundle
-        run: Scripts/build-macos.sh
+      - name: Check platform and tracked files
+        run: |
+          sw_vers && uname -m && xcodebuild -version && swift --version
+          python3 Scripts/check-beta.py
+      - name: Run native tests and render window layouts
+        env:
+          SKIPPY_PREVIEW_DIRECTORY: ${{ runner.temp }}/layouts
+          CONFIGURATION: ${{ matrix.configuration }}
+        run: |
+          set -eo pipefail
+          Scripts/test.sh -c "$CONFIGURATION" 2>&1 | tee "$RUNNER_TEMP/tests.log"
+          python3 Scripts/check-tests.py "$RUNNER_TEMP/tests.log" "$SKIPPY_PREVIEW_DIRECTORY"
+      - name: Archive a Unicode file and check it independently
+        run: |
+          set -eo pipefail
+          swift build --disable-automatic-resolution --product SkippyCheck
+          probe="$(swift build --show-bin-path)/SkippyCheck"
+          "$probe" "$RUNNER_TEMP/archive-check"
+          cd "$RUNNER_TEMP/archive-check"
+          unzip -t Skippy.zip
+          ditto -x -k Skippy.zip restored
+          cmp source/*.txt restored/*.txt
+          if "$probe" "$PWD"; then exit 1; fi
+          cmp source/*.txt restored/*.txt
+  package:
+    if: github.event.repository.visibility == 'public'
+    runs-on: macos-26
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Package Apple silicon and Intel
+        run: Scripts/package-release.sh
+      - name: Verify installer and launch the packaged application
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: Scripts/check-image.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name != 'pull_request'
+        with:
+          name: Skippy-Beta-universal
+          path: build/*.dmg*
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0

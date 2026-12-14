@@ -35,24 +35,24 @@ cp LICENSE "$app/Contents/Resources/MPL-2.0.txt"
 for resource in "$resource_bin"/*.bundle; do
     [[ ! -d "$resource" ]] || cp -R "$resource" "$app/Contents/Resources/"
 done
-cp Sources/ParcelApp/Resources/PrivacyInfo.xcprivacy "$app/Contents/Resources/"
-cp Sources/ParcelApp/Resources/Acknowledgements.txt "$app/Contents/Resources/"
-cp Sources/ParcelApp/Resources/paper-seal.wav "$app/Contents/Resources/"
+cp Sources/SkippyApp/Resources/PrivacyInfo.xcprivacy "$app/Contents/Resources/"
+cp Sources/SkippyApp/Resources/Acknowledgements.txt "$app/Contents/Resources/"
+cp Sources/SkippyApp/Resources/paper-seal.wav "$app/Contents/Resources/"
 
 # SwiftPM compiles App Intents but does not package their discoverability
 # metadata into a hand-assembled .app. Mirror Xcode's metadata extraction so
-# Shortcuts, Siri and Spotlight can discover Parcel's actions after install.
+# Shortcuts, Siri and Spotlight can discover Skippy's actions after install.
 primary_arch="${architectures[0]}"
 intent_sources="$intent_staging/sources.txt"
-find "$PWD/Sources/ParcelApp" -type f -name '*.swift' | sort > "$intent_sources"
+find "$PWD/Sources/SkippyApp" -type f -name '*.swift' | sort > "$intent_sources"
 # SwiftPM's Swift Build engine names the executable product Skippy-p.
 find "$PWD/.build/bundle-$primary_arch" -type f -name '*.swiftconstvalues' \
-    \( -path '*/ParcelApp.build/*' -o -path '*/Skippy-p.build/*' \) > "$intent_staging/const-values.txt"
+    \( -path '*/SkippyApp.build/*' -o -path '*/Skippy-p.build/*' \) > "$intent_staging/const-values.txt"
 if [[ -s "$intent_staging/const-values.txt" ]]; then
     xcrun appintentsmetadataprocessor \
         --output "$intent_staging" \
         --toolchain-dir "$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain" \
-        --module-name ParcelApp \
+        --module-name SkippyApp \
         --sdk-root "$(xcrun --sdk macosx --show-sdk-path)" \
         --xcode-version "$(xcodebuild -version | awk '/Build version/{print $3}')" \
         --platform-family macOS \

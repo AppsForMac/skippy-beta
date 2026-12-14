@@ -15,7 +15,7 @@
 	<key>CFBundleShortVersionString</key>
 	<string>1.0.0</string>
 	<key>CFBundleVersion</key>
-	<string>25</string>
+	<string>26</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>LSMinimumSystemVersion</key>
@@ -52,7 +52,7 @@
 				<string>Send to Skippy Beta</string>
 			</dict>
 			<key>NSMessage</key>
-			<string>sendToParcels</string>
+			<string>sendToSkippy</string>
 			<key>NSPortName</key>
 			<string>Skippy Beta</string>
 			<key>NSSendTypes</key>
@@ -70,7 +70,7 @@
 				<string>Convert in Skippy Beta…</string>
 			</dict>
 			<key>NSMessage</key>
-			<string>prepareInParcels</string>
+			<string>prepareInSkippy</string>
 			<key>NSUserData</key>
 			<string>Convert</string>
 			<key>NSPortName</key>
@@ -90,7 +90,7 @@
 				<string>Compress in Skippy Beta…</string>
 			</dict>
 			<key>NSMessage</key>
-			<string>prepareInParcels</string>
+			<string>prepareInSkippy</string>
 			<key>NSUserData</key>
 			<string>Compress</string>
 			<key>NSPortName</key>

@@ -2,6 +2,19 @@
 
 [All releases](https://github.com/AppsForMac/skippy-beta/releases) · [Update instructions](README.md#updates)
 
+## [1.0.0-beta.26](https://github.com/AppsForMac/skippy-beta/releases/tag/v1.0.0-beta.26) · 14 December 2026
+
+- Replaced the former product name throughout the app, Swift modules, Services, Shortcuts, search, ZIP manifests, test fixtures and build instructions. A group of files on the File Shelf is called a collection.
+- Fixed crash paths involving duplicate Quick Pins, duplicate recent actions and counters at their limit. File Shelf imports now flag recovery errors in Shortcuts.
+- Protected clipboard image history during cleanup and rejected redirected storage folders. Original-file actions now check both the input and the conversion result for changes.
+- Added native Intel and Apple silicon tests, release-mode coverage, window rendering, a ZIP round trip, a launch check and a universal installer check.
+
+### Updating from open beta 25
+
+Quit the old app before replacing it. The new build copies the previous library and settings into the new format. It leaves the prior library in place and never overwrites a newer one. If a library is unreadable, use the recovery option or restore a backup. Custom Apple Shortcuts made with the previous action identifiers may need to be re-added. The new action for making an archive is **Pack Collection**.
+
+This remains a free, ad hoc signed test build without Apple notarization. The tool inventory is unchanged.
+
 ## [1.0.0-beta.25](https://github.com/AppsForMac/skippy-beta/releases/tag/v1.0.0-beta.25) · 14 December 2026
 
 First open-source release. The feature baseline is the website's 1.0.0 Beta build 24. This history begins with the free edition.

@@ -6,15 +6,15 @@ Use macOS, the full Xcode app and a terminal. Confirm that `xcodebuild -version`
 
 | Location | Responsibility |
 | --- | --- |
-| `Sources/ParcelApp/Services` | Scout, the shelf, tool state, permissions, Shortcuts and media pipelines |
-| `Sources/ParcelApp/Views` | SwiftUI panels, settings and AppKit bridges |
-| `Sources/ParcelCore` | File operations, search, packaging, persistence and layout geometry |
-| `Sources/ParcelCheck` | Small command-line archive check |
+| `Sources/SkippyApp/Services` | Scout, the shelf, tool state, permissions, Shortcuts and media pipelines |
+| `Sources/SkippyApp/Views` | SwiftUI panels, settings and AppKit bridges |
+| `Sources/SkippyCore` | File operations, search, packaging, persistence and layout geometry |
+| `Sources/SkippyCheck` | Small command-line archive check |
 | `Tests` | Native app and core regression tests |
 | `Assets`, `Config` | App icon, identity and macOS configuration |
 | `Scripts` | Local builds, tests and release packaging |
 
-Parcel is the internal package name. The bundled product is Skippy Beta. Release builds use `app.tryskippy.open-beta` and the `skippy-beta` URL scheme. If you maintain a fork, give it distinct identifiers, Services names, Spotlight domain, data directory and branding before distributing it.
+The Swift package is Skippy and the bundled product is Skippy Beta. Release builds use `app.tryskippy.open-beta` and the `skippy-beta` URL scheme. If you maintain a fork, give it distinct identifiers, Services names, Spotlight domain, data directory and branding before distributing it.
 
 ## Run tests
 
@@ -23,14 +23,18 @@ Scripts/test.sh
 Scripts/test.sh --filter OpenBetaTests
 ```
 
-The wrapper defines `PARCEL_TESTING` to isolate the shelf. Use a logged-in Mac desktop for window, drag, clipboard and image tests. Close the app while running tests. An optional layout export is skipped unless you set its output directory. Use a clean test account for screenshots and inspect them before sharing.
+The wrapper defines `SKIPPY_TESTING` to isolate the shelf. Use a logged-in Mac desktop for window, drag, clipboard and image tests. Close the app while running tests. An optional layout export is skipped unless you set its output directory. Use a clean test account for screenshots and inspect them before sharing.
 
 ```sh
 mkdir -p build/previews
-PARCEL_PREVIEW_DIRECTORY="$PWD/build/previews" Scripts/test.sh
+SKIPPY_PREVIEW_DIRECTORY="$PWD/build/previews" Scripts/test.sh
 ```
 
-The GitHub workflow runs tests and builds the native app on macOS. It never publishes a release. A passing automated run cannot verify every permission or optional application.
+The [GitHub workflow](../.github/workflows/macos.yml) only runs for public repositories. It uses standard hosted Macs. Debug tests run on macOS 26 on Apple silicon and Intel. Optimized tests run on macOS 15 on Apple silicon. Each run must complete all suites, render at least 57 window layouts and pass an independent ZIP round trip. Missing suites and skipped tests fail the job. The image job checks both architectures, bundle identity, signature, resources and Shortcuts metadata, then starts the packaged app and checks that it stays running for eight seconds. The workflow never publishes a release.
+
+The installed app needs a single historical identifier to read the previous open beta’s settings and library. The source scan permits that constant only in BetaUpgrade.swift and rejects old branding in all other tracked files and packaged resources. It also checks the beta identity and selected commercial dependencies.
+
+The CI preview check verifies rendering and dimensions. Human review is still needed for clipping, animation timing, permissions, optional apps, Shortcuts saved in earlier versions and macOS 14 compatibility.
 
 ## Make an app
 
