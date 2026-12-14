@@ -1263,7 +1263,10 @@ enum SkippySize: String, CaseIterable {
       occupied.append(point)
       let diameter = regularDiameter
       let radius = diameter / 2
-      let frame = CGRect(x: point.x - radius, y: point.y - radius, width: diameter, height: diameter)
+      // Round the origin only. AppKit can expand fractional window bounds
+      // to the next pixel, changing a tool's diameter when it moves slots.
+      let frame = CGRect(x: (point.x - radius).rounded(), y: (point.y - radius).rounded(),
+                         width: diameter, height: diameter)
       if let existing = satellites[pin.id] {
         existing.title = (isPinned ? "Skippy pin · " : "Skippy tool · ") + title
         if satelliteMotion[pin.id] != nil { cancelSatelliteMotion(pin.id, existing) }

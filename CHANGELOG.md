@@ -18,6 +18,7 @@ First open-source release. The feature baseline is the website's 1.0.0 Beta buil
 - Separate app name, settings, File Shelf storage, Services names, Spotlight domain and URL scheme for the free edition.
 - Clipboard history defaults to off. First launch opens Privacy and leaves screen access to the user.
 - About links to the public source and release history.
+- Floating tools keep the same size when pinned or unpinned on displays with different pixel densities.
 
 ### Known limits
 
