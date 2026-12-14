@@ -78,6 +78,13 @@ import XCTest
         let base = skin.rawValue + "-" + module.rawValue
         if module == .dashboard { try await Task.sleep(for: .milliseconds(600)) }
         try await image(w, base + "-open")
+        print("WINDOW", base, w.effectiveAppearance.name.rawValue)
+        if module == .timer || module == .color || module == .dashboard {
+          let previous = w.appearance
+          w.appearance = NSAppearance(named: skin == .night ? .darkAqua : .aqua)
+          try await image(w, "control-" + base)
+          w.appearance = previous
+        }
         let labels = buttons(w)
         print("AX", base, labels)
         if module == .calculator {
@@ -153,7 +160,8 @@ import XCTest
       !existing.contains(ObjectIdentifier($0)) && $0.isVisible && $0.title == "Skippy · Tool Drawer"
     })
     let host = try XCTUnwrap(window.contentView)
-    for (query, target) in [("  QR  ", NotchModule.qr), ("Timer", .timer), ("Color Picker", .color),
+    let titles = NotchModule.allCases.filter { $0 != .dashboard }.map { ($0.title, $0) }
+    for (query, target) in titles + [("  QR  ", NotchModule.qr), ("Timer", .timer), ("Color Picker", .color),
                             ("screen capture", .screenshot), ("Markup", .draw), ("Calculator", .calculator)] {
       if !shelf.choosingArrow { shelf.chooseArrow() }
       try await Task.sleep(for: .milliseconds(350))
@@ -190,5 +198,124 @@ import XCTest
     XCTAssertFalse(shelf.choosingArrow)
     XCTAssertEqual(shelf.activeModule, .calculator)
     XCTAssertTrue(shelf.isVisible)
+  }
+}
+
+extension UIReviewTests {
+  func testScoutScaleAndToolSize() async throws {
+    let app = NSApplication.shared
+    let suite = "UIScale-" + UUID().uuidString
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let store = ShelfStore(persist: false)
+    let shelf = DropPopupController(store: store, defaults: defaults)
+    let scout = SkippyQuiver(defaults: defaults, shelf: shelf, tools: NotchToolStore(defaults: defaults))
+    let existing = Set(app.windows.map(ObjectIdentifier.init))
+    scout.install()
+    defer { shelf.dismiss(); scout.setSettingsPresented(true) }
+    for scale in [CGFloat(0.7), 1.0, 1.6] {
+      scout.scale = scale
+      try await Task.sleep(for: .milliseconds(500))
+      let anchor = try XCTUnwrap(scout.anchor)
+      shelf.openArrow(.color, at: anchor)
+      let w = try XCTUnwrap(app.windows.first {
+        !existing.contains(ObjectIdentifier($0)) && $0.isVisible && $0.title == "Skippy · Pick colour"
+      })
+      try await image(w, "scale-" + String(Int(100 * scale)))
+      print("SIZE", scale, anchor.size, w.frame.size)
+      XCTAssertEqual(shelf.activeModule, .color)
+      shelf.dismiss()
+      try await Task.sleep(for: .milliseconds(280))
+    }
+  }
+
+  func testSelectedArchiveContrastMeasurement() {
+    for scheme in [ColorScheme.light, .dark] {
+      var env = EnvironmentValues()
+      env.colorScheme = scheme
+      func luminance(_ color: Color) -> Double {
+        let rgb = color.resolve(in: env)
+        return 0.2126 * Double(rgb.linearRed) + 0.7152 * Double(rgb.linearGreen) + 0.0722 * Double(rgb.linearBlue)
+      }
+      let bg = luminance(Ink.green)
+      for fg in [Color.white, Ink.paper] {
+        let value = luminance(fg)
+        print("PILL", scheme, fg == .white ? "selected" : "alternative", (max(value, bg) + 0.05) / (min(value, bg) + 0.05))
+      }
+    }
+  }
+
+  func testWorkflowStates() async throws {
+    let app = NSApplication.shared
+    let suite = "UIStates-" + UUID().uuidString
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    let store = ShelfStore(persist: false)
+    let shelf = DropPopupController(store: store, defaults: defaults)
+    let original = SkinStore.shared.skin
+    let tools = NotchToolStore.shared
+    let oldNote = tools.note
+    let existing = Set(app.windows.map(ObjectIdentifier.init))
+    let screen = try XCTUnwrap(NSScreen.main).visibleFrame
+    let anchor = CGRect(x: screen.midX - 20, y: screen.midY - 20, width: 40, height: 40)
+    shelf.quiverAnchor = { anchor }
+    let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    defer {
+      shelf.dismiss()
+      for w in app.windows where !existing.contains(ObjectIdentifier(w)) { w.close() }
+      tools.clearCaptures()
+      tools.note = oldNote
+      SkinStore.shared.skin = original
+      defaults.removePersistentDomain(forName: suite)
+      try? FileManager.default.removeItem(at: dir)
+    }
+    let files = ["Résumé • revised pricing for 2027 and launch notes.txt","東京.csv", "🟢 checklist.txt"].map { dir.appendingPathComponent($0) }
+    for file in files { try "Example,Amount\nOne,1".write(to: file, atomically: true, encoding: .utf8) }
+    store.boxes[0].items = files.map { ShelfItem(sourcePath: $0.path, displayName: $0.lastPathComponent) }
+    store.selectedBox = store.boxes[0].id
+    tools.note = "Remember to check the final export.\n" + String(repeating: "Notes with accents é, symbols ✓ and 漢字. ", count: 20)
+    for hex in ["#007AFF", "#000000", "#FFFFFF", "#F4D44F"] { tools.copyColour(hex) }
+    XCTAssertEqual(tools.pickedColour, "#F4D44F")
+    XCTAssertEqual(NotchToolStore(defaults: .standard).recentColours.first, "#F4D44F")
+    let context = try XCTUnwrap(CGContext(data: nil, width: 100, height: 80, bitsPerComponent: 8,
+      bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+    tools.clearCaptures()
+    for colour in [NSColor.systemBlue, .systemGreen, .systemPurple, .systemPink] {
+      context.setFillColor(colour.cgColor)
+      context.fill(CGRect(x: 0, y: 0, width: 100, height: 80))
+      tools.acceptCaptures(.success([try XCTUnwrap(context.makeImage())]))
+    }
+    XCTAssertEqual(tools.captures.count, 4)
+    let first = tools.captures[0]
+    tools.moveCapture(0, by: 1)
+    XCTAssertTrue(tools.captures[1] === first)
+    for skin in [SkippySkin.night, .slate] {
+      SkinStore.shared.skin = skin
+      for module in NotchModule.allCases {
+        shelf.openArrow(module, at: anchor)
+        try await Task.sleep(for: .milliseconds(260))
+        let w = try XCTUnwrap(app.windows.first {
+          !existing.contains(ObjectIdentifier($0)) && $0.isVisible && $0.title == "Skippy · " + module.title
+        }, module.title)
+        XCTAssertEqual(shelf.activeModule, module)
+        XCTAssertTrue(screen.insetBy(dx: -1, dy: -1).contains(w.frame), module.title)
+        try await image(w, "inline-" + skin.rawValue + "-" + module.rawValue)
+      }
+    }
+    tools.removeCapture(1)
+    XCTAssertEqual(tools.captures.count, 3)
+    XCTAssertFalse(tools.captures.contains { $0 === first })
+    shelf.dismiss()
+    let canvas = ScreenMarkupController.shared
+    canvas.open()
+    defer { canvas.close() }
+    let markup = try XCTUnwrap(app.windows.first { $0.isVisible && $0.title == "Skippy · Markup canvas" })
+    try await image(markup, "drawing-controls")
+    let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 365, height: 412),
+      styleMask: [.titled, .closable], backing: .buffered, defer: false)
+    w.isReleasedWhenClosed = false
+    w.contentView = NSHostingView(rootView: CaptureComposer(tools: tools))
+    w.orderFrontRegardless()
+    try await image(w, "compose")
   }
 }
