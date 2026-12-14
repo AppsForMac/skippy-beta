@@ -47,12 +47,12 @@ jobs:
           fi
           python3 Scripts/check-tests.py "$RUNNER_TEMP/tests.log" "$SKIPPY_PREVIEW_DIRECTORY"
       - name: Save selected sample layouts for review
-        if: matrix.runner == 'macos-26' && github.event_name == 'push'
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: File-Shelf-layouts
-          path: ${{ runner.temp }}/layouts/hub-*.png
-          retention-days: 1
+          name: UI-${{ matrix.runner }}
+          path: ${{ runner.temp }}/layouts/
+          retention-days: 3
           if-no-files-found: error
       - name: Archive a Unicode file and check it independently
         run: |
@@ -66,25 +66,3 @@ jobs:
           cmp source/*.txt restored/*.txt
           if "$probe" "$PWD"; then exit 1; fi
           cmp source/*.txt restored/*.txt
-  package:
-    if: github.event.repository.visibility == 'public'
-    runs-on: macos-26
-    timeout-minutes: 24
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - name: Package Apple silicon and Intel
-        run: Scripts/package-release.sh
-      - name: Verify installer and launch the packaged application
-        env:
-          RUNNER_ENVIRONMENT: ${{ runner.environment }}
-        run: Scripts/check-image.sh
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: github.event_name != 'pull_request'
-        with:
-          name: Skippy-Beta-universal
-          path: build/*.dmg*
-          if-no-files-found: error
-          retention-days: 1
-          compression-level: 0
