@@ -1,0 +1,25 @@
+name: macOS
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: macOS-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  tests:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Show build tools
+        run: xcodebuild -version && swift --version
+      - name: Run Swift tests
+        run: Scripts/test.sh
+      - name: Verify macOS app bundle
+        run: Scripts/build-macos.sh

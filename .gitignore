@@ -1,0 +1,16 @@
+.build/
+.swiftpm/
+build/
+DerivedData/
+.DS_Store
+xcuserdata/
+*.xcuserstate
+*.dmg
+*.dSYM/
+.env*
+*.key
+*.p8
+*.p12
+*.pem
+*.mobileprovision
+*.provisionprofile

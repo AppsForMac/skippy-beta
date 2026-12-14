@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleName</key>
+	<string>Skippy</string>
+	<key>CFBundleDisplayName</key>
+	<string>Skippy Beta</string>
+	<key>CFBundleIdentifier</key>
+	<string>app.tryskippy.open-beta</string>
+	<key>CFBundleExecutable</key>
+	<string>Skippy</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0.0</string>
+	<key>CFBundleVersion</key>
+	<string>25</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.utilities</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Skippy can read selected Finder files, control supported music players, and export a copy of a chosen workbook through Numbers.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Skippy shows your upcoming calendar events in the Calendar tool.</string>
+	<key>NSScreenCaptureUsageDescription</key>
+	<string>Skippy captures the windows, displays, or regions you select for screenshots, markup, QR scanning, and text recognition.</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>Skippy File Shelf links</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>skippy-beta</string>
+			</array>
+		</dict>
+	</array>
+	<key>NSServices</key>
+	<array>
+		<dict>
+			<key>NSMenuItem</key>
+			<dict>
+				<key>default</key>
+				<string>Send to Skippy Beta</string>
+			</dict>
+			<key>NSMessage</key>
+			<string>sendToParcels</string>
+			<key>NSPortName</key>
+			<string>Skippy Beta</string>
+			<key>NSSendTypes</key>
+			<array>
+				<string>public.file-url</string>
+				<string>NSFilenamesPboardType</string>
+			</array>
+			<key>NSRequiredContext</key>
+			<dict/>
+		</dict>
+		<dict>
+			<key>NSMenuItem</key>
+			<dict>
+				<key>default</key>
+				<string>Convert in Skippy Beta…</string>
+			</dict>
+			<key>NSMessage</key>
+			<string>prepareInParcels</string>
+			<key>NSUserData</key>
+			<string>Convert</string>
+			<key>NSPortName</key>
+			<string>Skippy Beta</string>
+			<key>NSSendTypes</key>
+			<array>
+				<string>public.file-url</string>
+				<string>NSFilenamesPboardType</string>
+			</array>
+			<key>NSRequiredContext</key>
+			<dict/>
+		</dict>
+		<dict>
+			<key>NSMenuItem</key>
+			<dict>
+				<key>default</key>
+				<string>Compress in Skippy Beta…</string>
+			</dict>
+			<key>NSMessage</key>
+			<string>prepareInParcels</string>
+			<key>NSUserData</key>
+			<string>Compress</string>
+			<key>NSPortName</key>
+			<string>Skippy Beta</string>
+			<key>NSSendTypes</key>
+			<array>
+				<string>public.file-url</string>
+				<string>NSFilenamesPboardType</string>
+			</array>
+			<key>NSRequiredContext</key>
+			<dict/>
+		</dict>
+	</array>
+	<key>NSHumanReadableCopyright</key>
+	<string>© 2026 Skippy contributors. MPL-2.0.</string>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Skippy files</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>public.data</string>
+				<string>public.folder</string>
+			</array>
+		</dict>
+	</array>
+	<key>SkippyReleaseChannel</key>
+	<string>Open Beta</string>
+</dict>
+</plist>
